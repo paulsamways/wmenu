@@ -60,6 +60,7 @@ struct menu {
 	int height;
 	int line_height;
 	int padding;
+	int margin;
 	int inputw;
 	int promptw;
 	int left_arrow;

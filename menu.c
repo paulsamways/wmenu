@@ -1,6 +1,8 @@
 #define _POSIX_C_SOURCE 200809L
 #include <assert.h>
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <poll.h>
 #include <stdbool.h>
 #include <signal.h>
@@ -82,14 +84,25 @@ static bool parse_color(const char *color, uint32_t *result) {
 	return true;
 }
 
+static bool parse_nonnegative_int(const char *value, int *result) {
+	errno = 0;
+	char *ptr;
+	long parsed = strtol(value, &ptr, 10);
+	if (errno != 0 || *ptr != '\0' || parsed < 0 || parsed > INT_MAX) {
+		return false;
+	}
+	*result = (int)parsed;
+	return true;
+}
+
 // Parse menu options from command line arguments.
 void menu_getopts(struct menu *menu, int argc, char *argv[]) {
 	const char *usage =
-		"Usage: wmenu [-biPv] [-f font] [-l lines] [-o output] [-p prompt]\n"
+		"Usage: wmenu [-biPv] [-f font] [-g margin] [-l lines] [-o output] [-p prompt]\n"
 		"\t[-N color] [-n color] [-M color] [-m color] [-S color] [-s color]\n";
 
 	int opt;
-	while ((opt = getopt(argc, argv, "bhiPvf:l:o:p:N:n:M:m:S:s:")) != -1) {
+	while ((opt = getopt(argc, argv, "bhiPvf:g:l:o:p:N:n:M:m:S:s:")) != -1) {
 		switch (opt) {
 		case 'b':
 			menu->bottom = true;
@@ -105,6 +118,11 @@ void menu_getopts(struct menu *menu, int argc, char *argv[]) {
 			exit(EXIT_SUCCESS);
 		case 'f':
 			menu->font = optarg;
+			break;
+		case 'g':
+			if (!parse_nonnegative_int(optarg, &menu->margin)) {
+				fprintf(stderr, "Invalid margin: %s", optarg);
+			}
 			break;
 		case 'l':
 			menu->lines = atoi(optarg);

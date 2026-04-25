@@ -8,6 +8,7 @@ wmenu - dynamic menu for Wayland
 
 *wmenu* [-biPv] \
   [-f _font_] \
+	[-g _margin_] \
   [-l _lines_] \
   [-o _output_] \
   [-p _prompt_] \
@@ -45,6 +46,9 @@ $PATH and runs the result.
 *-f* _font_
 	defines the font used. For more information, see
 	https://docs.gtk.org/Pango/type_func.FontDescription.from_string.html
+
+*-g* _margin_
+	defines the margin around the menu window in pixels.
 
 *-l* _lines_
 	wmenu lists items vertically, with the given number of lines.
